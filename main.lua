@@ -28,7 +28,7 @@
 
 
 local STI = require("sti")
-require("player")
+require("classes/player")
 require("classes/debug")
 
 function love.load()
@@ -38,6 +38,7 @@ function love.load()
 	Map:box2d_init(World)
 	Map.layers.solid.visible = false
 	Player:load()
+    Debug:load()
 end
 
 function love.update(dt)

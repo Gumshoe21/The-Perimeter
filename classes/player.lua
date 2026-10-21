@@ -176,48 +176,71 @@ function Player:update(dt)
    self:applyGravity(dt)
 end
 
+-- GRAVITY
+
 function Player:applyGravity(dt)
    if not self.grounded then
       self.yVel = self.yVel + self.gravity * dt
    end
 end
 
-function Player:move(dt)
-   if love.keyboard.isDown("d", "right") then
-      if self.xVel < self.maxSpeed then
-         if self.xVel + self.acceleration * dt < self.maxSpeed then
+-- MOVEMENT
+
+
+function Player:handleMovementRight(dt)
+    if self.xVel < self.maxSpeed then
+        if self.xVel + self.acceleration * dt < self.maxSpeed then
             self.xVel = self.xVel + self.acceleration * dt
-         else
+        else
             self.xVel = self.maxSpeed
-         end
-      end
-   elseif love.keyboard.isDown("a", "left") then
-      if self.xVel > -self.maxSpeed then
-         if self.xVel - self.acceleration * dt > -self.maxSpeed then
+        end
+    end
+end
+
+function Player:handleMovementLeft(dt)
+    if self.xVel > -self.maxSpeed then
+        if self.xVel - self.acceleration * dt > -self.maxSpeed then
             self.xVel = self.xVel - self.acceleration * dt
-         else
+        else
             self.xVel = -self.maxSpeed
-         end
-      end
-   else
+        end
+    end
+end
+
+function Player:move(dt)
+    if love.keyboard.isDown("d", "right") then
+        self:handleMovementRight(dt)
+    elseif love.keyboard.isDown("a", "left") then
+        self:handleMovementLeft(dt)
+    else
       self:applyFriction(dt)
    end
 end
+-- FRICTION
+
+
+function Player:handleFrictionLeft(dt)
+    if self.xVel - self.friction * dt > 0 then
+        self.xVel = self.xVel - self.friction * dt
+    else
+        self.xVel = 0
+    end
+end
+
+function Player:handleFrictionRight(dt)
+    if self.xVel + self.friction * dt < 0 then
+        self.xVel = self.xVel + self.friction * dt
+    else
+        self.xVel = 0
+    end
+end
 
 function Player:applyFriction(dt)
-   if self.xVel > 0 then
-      if self.xVel - self.friction * dt > 0 then
-         self.xVel = self.xVel - self.friction * dt
-      else
-         self.xVel = 0
-      end
-   elseif self.xVel < 0 then
-      if self.xVel + self.friction * dt < 0 then
-         self.xVel = self.xVel + self.friction * dt
-      else
-         self.xVel = 0
-      end
-   end
+    if self.xVel > 0 then
+        self:handleFrictionRight(dt)
+    elseif self.xVel < 0 then
+        self:handleFrictionLeft(dt)
+    end
 end
 
 function Player:syncPhysics()
