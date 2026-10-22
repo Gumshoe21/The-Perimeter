@@ -4,15 +4,31 @@ Debug = {
 }
 
 function Debug:load()
-    self.lineGap = 20
+    -- menu
     self.menuX = 25
     self.menuY = 25
+    self.lineGap = 25
+    -- line gap
+    self.posInitialLine = 25
+    self.posPlayerX = self:getLineGap()
+    self.posPlayerY = self:getLineGap()
+    self.posPlayerXVel = self:getLineGap()
+    self.posPlayerYVel = self:getLineGap()
+    self.maxSpeed = self:getLineGap()
+    self.posAcceleration = self:getLineGap()
+    self.posFriction = self:getLineGap()
+    self.posGravity = self:getLineGap()
+    self.posJumpAmount = self:getLineGap()
+    self.posGrounded = self:getLineGap()
+    -- fonts
+    self.lineFont = love.graphics.newFont(18)
 end
 
 function Debug:update()
 end
 
 function Debug:draw()
+    love.graphics.setFont(self.lineFont)
     self:menu()
 end
 
@@ -25,11 +41,7 @@ function Debug:formatDecimalToString(dec)
     return string.format("%.2f", dec)
 end
 
-function Debug:getLineGap()
-    self.lineGap = self.lineGap + 20
-    local newLineGap = self.lineGap - 20.0
-    return newLineGap
-end
+-- MENU
 
 function Debug:menu()
     love.graphics.push()
@@ -37,7 +49,19 @@ function Debug:menu()
     love.graphics.setColor(0,0,0, 0.8)
     love.graphics.rectangle("fill", self.menuX, self.menuY, love.graphics.getWidth() / 2, love.graphics.getHeight() / 2)
     love.graphics.setColor(1,1,1)
-    self:print("Player X", Player.x, self.menuX, self.menuY)
-    self:print("Player Y", Player.y, self.menuX, self.menuY - self:getLineGap())
+    self:drawMenuItems()  
     love.graphics.pop()
+end
+
+function Debug:getLineGap()
+    local currentLineGap = self.lineGap
+    self.lineGap = self.lineGap + 25 
+    return currentLineGap
+end
+
+function Debug:drawMenuItems()
+    self:print("Player X", Player.x, self.menuX, self.posInitialLine)
+    self:print("Player Y", Player.y, self.menuX, self.posPlayerY)
+    self:print("Player vx", Player.xVel, self.menuX, self.posPlayerXVel)
+    self:print("Player vy", Player.yVel, self.menuX, self.posPlayerYVel)
 end

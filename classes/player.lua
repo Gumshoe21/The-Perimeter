@@ -149,7 +149,8 @@
 Player = {}
 
 function Player:load()
-   self.x = 100
+    -- initialization
+    self.x = 100
    self.y = 200
    self.width = 16
    self.height = 16 

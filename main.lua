@@ -30,6 +30,7 @@
 local STI = require("sti")
 require("classes/player")
 require("classes/debug")
+require("classes/animation")
 
 function love.load()
 	Map = STI("map/1.lua", {"box2d"})
@@ -39,11 +40,13 @@ function love.load()
 	Map.layers.solid.visible = false
 	Player:load()
     Debug:load()
+    Animation:load()
 end
 
 function love.update(dt)
 	World:update(dt)
 	Player:update(dt)
+    Animation:update(dt)
 end
 
 function love.draw()
@@ -55,6 +58,7 @@ function love.draw()
 
 	love.graphics.pop()
     Debug:draw()
+    Animation:draw()
 
 end
 
