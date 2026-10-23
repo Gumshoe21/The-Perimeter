@@ -1,4 +1,5 @@
 require("classes/player")
+require("classes/slider")
 
 Debug = {
 }
@@ -22,14 +23,22 @@ function Debug:load()
     self.posGrounded = self:getLineGap()
     -- fonts
     self.lineFont = love.graphics.newFont(18)
+
+    -- slider stuff
+
+    Slider:load(0,0,250,250)
 end
 
 function Debug:update()
+    Slider:update()
 end
 
 function Debug:draw()
     love.graphics.setFont(self.lineFont)
+
     self:menu()
+    Slider:draw()
+
 end
 
 function Debug:print(text, dec, x, y)

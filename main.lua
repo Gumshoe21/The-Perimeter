@@ -47,6 +47,7 @@ function love.update(dt)
 	World:update(dt)
 	Player:update(dt)
     Animation:update(dt)
+    Debug:update()
 end
 
 function love.draw()
