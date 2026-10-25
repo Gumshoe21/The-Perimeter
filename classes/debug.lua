@@ -21,12 +21,14 @@ function Debug:load()
     self.posGravity = self:getLineGap()
     self.posJumpAmount = self:getLineGap()
     self.posGrounded = self:getLineGap()
+    self.mx = self:getLineGap()
+    self.my = self:getLineGap()
     -- fonts
     self.lineFont = love.graphics.newFont(18)
 
     -- slider stuff
 
-    Slider:load(0,0,250,250)
+    Slider:load(50,50,25,25, self.menuX, self.menuY)
 end
 
 function Debug:update()
@@ -37,7 +39,7 @@ function Debug:draw()
     love.graphics.setFont(self.lineFont)
 
     self:menu()
-    Slider:draw()
+
 
 end
 
@@ -54,11 +56,15 @@ end
 
 function Debug:menu()
     love.graphics.push()
+
     love.graphics.translate(self.menuX, self.menuY)
     love.graphics.setColor(0,0,0, 0.8)
     love.graphics.rectangle("fill", self.menuX, self.menuY, love.graphics.getWidth() / 2, love.graphics.getHeight() / 2)
     love.graphics.setColor(1,1,1)
-    self:drawMenuItems()  
+    self:drawMenuItems()
+
+    Slider:draw()
+    Slider:clicked()
     love.graphics.pop()
 end
 
@@ -73,4 +79,6 @@ function Debug:drawMenuItems()
     self:print("Player Y", Player.y, self.menuX, self.posPlayerY)
     self:print("Player vx", Player.xVel, self.menuX, self.posPlayerXVel)
     self:print("Player vy", Player.yVel, self.menuX, self.posPlayerYVel)
+    self:print("mx", love.mouse.getX(), self.menuX, self.mx)
+    self:print("mx", love.mouse.getY(), self.menuY, self.my)
 end
