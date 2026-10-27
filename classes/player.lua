@@ -150,7 +150,7 @@ Player = {}
 
 function Player:load()
     -- initialization
-    self.x = 100
+   self.x = 100
    self.y = 200
    self.width = 16
    self.height = 16 
@@ -169,6 +169,10 @@ function Player:load()
    self.physics.shape = love.physics.newRectangleShape(self.width, self.height)
    self.physics.fixture = love.physics.newFixture(self.physics.body, self.physics.shape)
    self.physics.fixture:setFriction(0)
+end
+
+function Player:getXVel()
+    return self.xVel
 end
 
 function Player:update(dt)

@@ -28,7 +28,7 @@ function Debug:load()
 
     -- slider stuff
 
-    Slider:load(50,50,25,25, self.menuX, self.menuY)
+    Slider:load(Player.x, 0, 100)
 end
 
 function Debug:update()
@@ -39,6 +39,8 @@ function Debug:draw()
     love.graphics.setFont(self.lineFont)
 
     self:menu()
+    Slider:draw()
+    Slider:clicked()
 
 
 end
@@ -63,8 +65,6 @@ function Debug:menu()
     love.graphics.setColor(1,1,1)
     self:drawMenuItems()
 
-    Slider:draw()
-    Slider:clicked()
     love.graphics.pop()
 end
 
