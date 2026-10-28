@@ -1,30 +1,69 @@
 local anim8 = require("libraries.anim8")
 
 Animation = {}
+Animation.__index = Animation
 
-function Animation:load()
-    -- sharp pixels
+function Animation:new()
+    local animation = setmetatable({}, Animation)
+
+    -- Sharp pixels
     love.graphics.setDefaultFilter("nearest", "nearest")
 
-    -- player and grid
-    self.player = love.graphics.newImage('assets/player.png')
-    self.grid = anim8.newGrid(16, 16, self.player:getWidth(), self.player:getHeight())
+    -- Load spritesheet
+    animation.image = love.graphics.newImage("assets/player.png")
 
-    -- animations
+    -- Create sprite grid
+    animation.grid = anim8.newGrid(
+        16,
+        16,
+        animation.image:getWidth(),
+        animation.image:getHeight()
+    )
 
-    -- idle
-    self.idle = anim8.newAnimation(self.grid('1-1', 1), 0.1) 
-    -- run
-    self.run = anim8.newAnimation(self.grid('1-3', 1), 0.1)
-    -- jump
-    self.run = anim8.newAnimation(self.grid('4-4', 1), 0.1)
+    animation.idle = anim8.newAnimation(
+        animation.grid("1-1", 1),
+        0.1
+    )
+
+    animation.run = anim8.newAnimation(
+        animation.grid("1-3", 1),
+        0.080
+    )
+
+    animation.jump = anim8.newAnimation(
+        animation.grid("4-4", 1),
+        0.1
+    )
+
+    animation.current = animation.idle
+
+    return animation
 end
 
+function Animation:setState(state)
+    local nextAnimation = self[state]
+
+    if nextAnimation and self.current ~= nextAnimation then
+        self.current = nextAnimation
+        self.current:gotoFrame(1)
+    end
+end
 
 function Animation:update(dt)
-    self.idle:update(dt)
+    self.current:update(dt)
 end
 
-function Animation:draw()
-    self.idle:draw(self.player, 100, 200, 0, 8)
+function Animation:draw(x, y, direction)
+    self.current:draw(
+        self.image,
+        x,
+        y,
+        0,
+        direction,
+        1,
+        8,
+        8
+    )
 end
+
+return Animation

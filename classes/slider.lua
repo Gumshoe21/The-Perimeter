@@ -1,24 +1,33 @@
 Slider = {}
+Slider.__index = Slider
 
-function Slider:load(controlledVal, min, max)
-    self.knobW = 20
-    self.knobH = 20
-    self.sliderX = 200
-    self.sliderY = 300
-    self.sliderW = 300
-    self.sliderH = 10
-    self.sliderValue = 0.5
-    self.min = min
-    self.max = max
-    self.working = "line" -- TODO
-    self.controlledVal = controlledVal
-    self.isDragging = false
+function Slider:new(target, property, min, max, x, y)
+    local slider = setmetatable({}, Slider)
+
+    slider.knobW = 15
+    slider.knobH = 15
+    slider.sliderX = x
+    slider.sliderY = y
+    slider.sliderW = 150
+    slider.sliderH = 5
+
+    slider.target = target
+    slider.property = property
+    slider.min = min
+    slider.max = max
+
+    slider.isDragging = false
+    slider.sliderValue = (target[property] - min) / (max - min)
+
+    return slider
 end
 
 function Slider:update(dt)
-    self.working = Slider:mouseIsInBounds() and "fill" or "line"
 
     self:test()
+    if self.isDragging then
+        self.target[self.property] = self.min + self.sliderValue * (self.max - self.min)
+    end
     
 
 end
@@ -48,7 +57,7 @@ function Slider:mouseIsInBounds()
 end
 
 function Slider:draw()
-    -- 1. Draw Slider Track
+    -- slider track
     love.graphics.setColor(
         0.3,
         0.3,
@@ -61,14 +70,14 @@ function Slider:draw()
         self.sliderW, self.sliderH, 4
     )
 
-    -- 2. Draw Filled Progress Area
+    -- progress bar
     love.graphics.setColor(
         0.2,
         0.6, 
         1.0
-    ) -- Vibrant blue
+    ) --blue
     love.graphics.rectangle(
-        self.working, 
+        "fill",
         self.sliderX, 
         self.sliderY - self.sliderH / 2, 
         self.sliderValue * self.sliderW, 
@@ -81,16 +90,15 @@ function Slider:draw()
     local knobX = self.sliderX + (self.sliderValue * self.sliderW)
 
     if self:clicked() then
-        love.graphics.setColor(0.8, 0.9, 1.0) -- Highlight when dragged
+        love.graphics.setColor(0.8, 0.9, 1.0) 
     else
-        love.graphics.setColor(1, 1, 1) -- White default
+        love.graphics.setColor(1, 1, 1) -- white
     end
 
     love.graphics.rectangle("fill", knobX - self.knobW / 2, self.sliderY - self.knobH / 2, self.knobW,self.knobH)
 
-        -- 4. Print Current Value
     love.graphics.setColor(1, 1, 1)
-    love.graphics.print(string.format("Value: %.2f", self.sliderValue), self.sliderX, self.sliderY - 40)
+    love.graphics.print(string.format("" .. self.property .. ": %.2f", self.sliderValue), self.sliderX, self.sliderY - 40)
 end
 
 
@@ -98,18 +106,15 @@ function Slider:test()
     local mx, my = love.mouse.getPosition()
 
     if love.mouse.isDown(1) then
-        -- Start dragging if the mouse is inside the knob
         if self:mouseIsInBounds() then
             self.isDragging = true
         end
-        -- Continue dragging even if the mouse leaves the knob
         if self.isDragging then
             local relativeX = math.max(0, math.min(mx - self.sliderX, self.sliderW))
-            self.sliderValue = relativeX / self.sliderW 
+            self.sliderValue = relativeX / self.sliderW
         end
 
     else
-        -- Stop dragging when the mouse button is released
         self.isDragging = false
     end
 end

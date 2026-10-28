@@ -40,13 +40,11 @@ function love.load()
 	Map.layers.solid.visible = false
 	Player:load()
     Debug:load()
-    Animation:load()
 end
 
 function love.update(dt)
 	World:update(dt)
 	Player:update(dt)
-    Animation:update(dt)
     Debug:update()
 end
 
@@ -59,7 +57,6 @@ function love.draw()
 
 	love.graphics.pop()
     Debug:draw()
-    Animation:draw()
 
 end
 

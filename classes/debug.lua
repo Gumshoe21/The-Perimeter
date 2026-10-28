@@ -26,22 +26,29 @@ function Debug:load()
     -- fonts
     self.lineFont = love.graphics.newFont(18)
 
-    -- slider stuff
-
-    Slider:load(Player.x, 0, 100)
+    self.sliders = {
+        Slider:new(Player, "maxSpeed", 0, 300, 200, 300),
+        Slider:new(Player, "gravity", 0, 3000, 200, 350),
+        Slider:new(Player, "acceleration", 0, 5000, 200, 400)
+    }
 end
 
-function Debug:update()
-    Slider:update()
+function Debug:update(dt)
+    for _, slider in ipairs(self.sliders) do
+        slider:update(dt)
+    end
 end
 
 function Debug:draw()
     love.graphics.setFont(self.lineFont)
 
     self:menu()
-    Slider:draw()
-    Slider:clicked()
-
+    -- for _, slider in ipairs(self.sliders) do
+    --     slider:draw()
+    -- end
+    self.sliders[1]:draw()
+    self.sliders[2]:draw()
+    self.sliders[3]:draw()
 
 end
 
