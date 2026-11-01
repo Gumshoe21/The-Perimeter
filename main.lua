@@ -1,7 +1,7 @@
 local STI = require("sti")
 require("classes/player")
 require("classes/debug")
-require("classes/animation")
+require("classes.animation")
 
 function love.load()
 	Map = STI("map/1.lua", {"box2d"})
