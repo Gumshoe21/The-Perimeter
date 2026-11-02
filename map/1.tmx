@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="15" tilewidth="16" tileheight="16" infinite="0" nextlayerid="9" nextobjectid="24">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="15" tilewidth="16" tileheight="16" infinite="0" nextlayerid="10" nextobjectid="43">
  <editorsettings>
   <export target="1.lua" format="lua"/>
  </editorsettings>
@@ -67,9 +67,6 @@
 </data>
  </layer>
  <layer id="1" name="platforms" width="16" height="15">
-  <properties>
-   <property name="collidable" type="bool" value="false"/>
-  </properties>
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -158,5 +155,14 @@
   <object id="21" x="0" y="80" width="208" height="16"/>
   <object id="22" x="32" y="32" width="16" height="48"/>
   <object id="23" x="48" y="32" width="208" height="16"/>
+ </objectgroup>
+ <objectgroup color="#39ff00" id="9" name="object_layer_ladders">
+  <properties>
+   <property name="collidable" type="bool" value="false"/>
+  </properties>
+  <object id="32" x="176" y="80" width="16" height="48"/>
+  <object id="39" x="64" y="32" width="16" height="48"/>
+  <object id="41" x="144" y="176" width="16" height="48"/>
+  <object id="42" x="80" y="128" width="16" height="48"/>
  </objectgroup>
 </map>

@@ -9,6 +9,7 @@ function love.load()
 	World:setCallbacks(beginContact, endContact)
 	Map:box2d_init(World)
 	Map.layers.solid.visible = false
+	Map.layers.object_layer_ladders.visible = false
 	Player:load()
     Debug:load()
 end
