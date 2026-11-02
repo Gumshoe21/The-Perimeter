@@ -45,6 +45,30 @@ end
 
 -- MOVEMENT
 
+function Player:isOnLadder(map)
+    local layer = map.layers["object_layer_ladders"]
+
+    if not layer then
+        return false
+    end
+
+    local px = self.x - self.width / 2
+    local py = self.y - self.height / 2
+    local pw = self.width
+    local ph = self.height
+
+    for _, ladder in ipairs(layer.objects) do
+        if px < ladder.x + ladder.width
+        and px + pw > ladder.x
+        and py < ladder.y + ladder.height
+        and py + ph > ladder.y then
+            return true
+        end
+    end
+
+    return false
+end
+
 
 function Player:handleMovementRight(dt)
     if self.xVel < self.maxSpeed then

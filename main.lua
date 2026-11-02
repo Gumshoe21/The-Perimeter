@@ -29,7 +29,11 @@ function love.draw()
 
 	love.graphics.pop()
     Debug:draw()
-
+    if Player:isOnLadder(Map) then 
+        love.graphics.print("true")
+    else
+        love.graphics.print("false")
+    end
 end
 
 function love.keypressed(key)
