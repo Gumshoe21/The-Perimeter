@@ -58,8 +58,9 @@ function Player:isOnLadder(map)
     local ph = self.height
 
     for _, ladder in ipairs(layer.objects) do
-        if px < ladder.x + ladder.width
-        and px + pw > ladder.x
+        -- if px < ladder.x + (ladder.width - ladder.width/2)
+        if px < ladder.x + (ladder.width / 2)
+        and px + (pw / 2) > ladder.x 
         and py < ladder.y + ladder.height
         and py + ph > ladder.y then
             return true
