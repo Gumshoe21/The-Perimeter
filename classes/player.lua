@@ -1,83 +1,209 @@
+
 local Animation = require("classes.animation")
 
 Player = {}
 
-function Player:load()
-    -- initialization
-   self.x = 100
-   self.y = 200
-   self.width = 16
-   self.height = 16 
-   self.xVel = 0
-   self.yVel = 0
-   self.maxSpeed = 50 
-   self.acceleration = 4000
-   self.friction = 3500 
-   self.gravity = 1500
-   self.jumpAmount = -200
-   self.grounded = false
-   self.climbing = false
+function Player:load(map)
+    self.map = assert(map, "Player:load() requires a valid STI map")
 
-   self.physics = {}
-   self.physics.body = love.physics.newBody(World, self.x, self.y, "dynamic")
-   self.physics.body:setFixedRotation(true)
-   self.physics.shape = love.physics.newRectangleShape(self.width, self.height)
-   self.physics.fixture = love.physics.newFixture(self.physics.body, self.physics.shape)
-   self.physics.fixture:setFriction(0)
-   self.direction = 1
-   self.animation = Animation:new()
+    self.x = 100
+    self.y = 200
+    self.width = 16
+    self.height = 16
+
+    self.xVel = 0
+    self.yVel = 0
+    self.maxSpeed = 50
+    self.acceleration = 4000
+    self.friction = 3500
+    self.gravity = 1500
+    self.jumpAmount = -200
+
+    self.grounded = false
+    self.climbing = false
+    self.climbSpeed = 50
+    self.activeLadder = nil
+    self.currentGroundCollision = nil
+
+    self.physics = {}
+    self.physics.body = love.physics.newBody(
+        World, self.x, self.y, "dynamic"
+    )
+    self.physics.body:setFixedRotation(true)
+
+    self.physics.shape = love.physics.newRectangleShape(
+        self.width, self.height
+    )
+
+    self.physics.fixture = love.physics.newFixture(
+        self.physics.body, self.physics.shape
+    )
+    self.physics.fixture:setFriction(0)
+
+    self.direction = 1
+    self.animation = Animation:new()
 end
 
 function Player:update(dt)
-   self:syncPhysics()
-   self:move(dt)
-   self:applyGravity(dt)
-   self:updateAnimation()
-   self.animation:update(dt)
+    -- Read the current Box2D position
+    self.x, self.y = self.physics.body:getPosition()
+
+    if self.climbing then
+        self:handleMovementClimbing(dt)
+    else
+        self:move(dt)
+        self:applyGravity(dt)
+
+        self.physics.body:setLinearVelocity(
+            self.xVel, self.yVel
+        )
+    end
+
+    self:updateAnimation()
+    self.animation:update(dt)
 end
 
 -- GRAVITY
 
 function Player:applyGravity(dt)
-   if not self.grounded then
-      self.yVel = self.yVel + self.gravity * dt
-   end
+    if not self.grounded and not self.climbing then
+        self.yVel = self.yVel + self.gravity * dt
+    end
 end
 
--- MOVEMENT
+-- LADDER COLLISION
 
-function Player:isOnLadder(map)
-    local layer = map.layers["object_layer_ladders"]
+function Player:collidingWithLadder()
+    return self:getActiveLadder() ~= nil
+end
+
+function Player:getActiveLadder()
+    if not self.map then
+        return nil
+    end
+
+    local layer = self.map.layers["object_layer_ladders"]
 
     if not layer then
-        return false
+        return nil
     end
 
     local px = self.x - self.width / 2
     local py = self.y - self.height / 2
     local pw = self.width
     local ph = self.height
-    -- AABB collision
+
+    -- AABB collision detection
     for _, ladder in ipairs(layer.objects) do
-        if px < ladder.x + (ladder.width / 2)
-        and px + (pw / 2) > ladder.x 
+        if px < ladder.x + ladder.width
+        and px + pw > ladder.x
         and py < ladder.y + ladder.height
         and py + ph > ladder.y then
-            return true
+            return ladder
         end
     end
 
-    return false
+    return nil
 end
 
-function Player:handleClimbing(map)
-    if self:isOnLadder(map) then
-        if love.keyboard.isDown("w", "up") then
-            self.climbing = true
-        end
+-- CLIMBING
+
+function Player:handleInitialClimb(key)
+    if self.climbing then
+        return
+    end
+
+    if key ~= "w" and key ~= "up" then
+        return
+    end
+
+    local ladder = self:getActiveLadder()
+
+    if ladder then
+        self:setInitialClimbingVals(ladder)
     end
 end
 
+function Player:setInitialClimbingVals(ladder)
+    self.activeLadder = ladder
+    self.climbing = true
+    self.grounded = false
+    self.currentGroundCollision = nil
+
+    self.xVel = 0
+    self.yVel = 0
+
+    -- Center player horizontally on ladder
+    self.x = ladder.x + ladder.width / 2
+
+    -- Preserve current vertical position
+    self.physics.body:setPosition(self.x, self.y)
+
+    -- Stop existing physics movement
+    self.physics.body:setLinearVelocity(0, 0)
+
+    -- Disable physical response while climbing
+    self.physics.body:setActive(false)
+end
+
+function Player:handleMovementClimbing(dt)
+    local ladder = self.activeLadder
+
+    if not ladder then
+        self:stopClimbing()
+        return
+    end
+
+    local movement = 0
+
+    if love.keyboard.isDown("w", "up") then
+        movement = -self.climbSpeed * dt
+
+    elseif love.keyboard.isDown("s", "down") then
+        movement = self.climbSpeed * dt
+    end
+
+    self.y = self.y + movement
+
+    -- Keep player horizontally aligned to ladder
+    self.x = ladder.x + ladder.width / 2
+
+    self.physics.body:setPosition(self.x, self.y)
+
+    -- Stop climbing if player moves beyond ladder's ends
+    local playerBottom = self.y + self.height / 2
+    local playerTop = self.y - self.height / 2
+
+    if playerBottom < ladder.y
+    or playerTop > ladder.y + ladder.height then
+        self:stopClimbing()
+    end
+end
+
+function Player:stopClimbing()
+    if not self.climbing then
+        return
+    end
+
+    self.climbing = false
+    self.activeLadder = nil
+
+    self.xVel = 0
+    self.yVel = 0
+    self.grounded = false
+    self.currentGroundCollision = nil
+
+    self.physics.body:setPosition(self.x, self.y)
+    self.physics.body:setActive(true)
+    self.physics.body:setLinearVelocity(0, 0)
+end
+
+function Player:setGroundedVals()
+    self.yVel = 0
+    self.grounded = true
+end
+
+-- HORIZONTAL MOVEMENT
 
 function Player:handleMovementRight(dt)
     if self.xVel < self.maxSpeed then
@@ -100,6 +226,10 @@ function Player:handleMovementLeft(dt)
 end
 
 function Player:move(dt)
+    if self.climbing then
+        return
+    end
+
     if love.keyboard.isDown("d", "right") then
         self.direction = 1
         self:handleMovementRight(dt)
@@ -113,6 +243,7 @@ function Player:move(dt)
     end
 end
 
+-- FRICTION
 
 function Player:handleFrictionRight(dt)
     if self.xVel - self.friction * dt > 0 then
@@ -133,49 +264,100 @@ end
 function Player:applyFriction(dt)
     if self.xVel > 0 then
         self:handleFrictionRight(dt)
+
     elseif self.xVel < 0 then
         self:handleFrictionLeft(dt)
     end
 end
 
+-- PHYSICS
+
 function Player:syncPhysics()
-   self.x, self.y = self.physics.body:getPosition()
-   self.physics.body:setLinearVelocity(self.xVel, self.yVel)
+    self.x, self.y = self.physics.body:getPosition()
+
+    if not self.climbing then
+        self.physics.body:setLinearVelocity(
+            self.xVel, self.yVel
+        )
+    end
 end
 
 function Player:beginContact(a, b, collision)
-   if self.grounded == true then return end
-   local nx, ny = collision:getNormal()
-   if a == self.physics.fixture then
-      if ny > 0 then
-         self:land(collision)
-      end
-   elseif b == self.physics.fixture then
-      if ny < 0 then
-         self:land(collision)
-      end
-   end
+    if self.climbing or self.grounded then
+        return
+    end
+
+    local nx, ny = collision:getNormal()
+
+    if a == self.physics.fixture then
+        if ny > 0 then
+            self:land(collision)
+        end
+
+    elseif b == self.physics.fixture then
+        if ny < 0 then
+            self:land(collision)
+        end
+    end
 end
 
 function Player:land(collision)
-   self.currentGroundCollision = collision
-   self.yVel = 0
-   self.grounded = true
-end
-
-function Player:jump(key)
-   if (key == "w" or key == "up") and self.grounded then
-      self.yVel = self.jumpAmount
-      self.grounded = false
-   end
+    self.currentGroundCollision = collision
+    self.yVel = 0
+    self.grounded = true
 end
 
 function Player:endContact(a, b, collision)
-   if a == self.physics.fixture or b == self.physics.fixture then
-      if self.currentGroundCollision == collision then
-         self.grounded = false
-      end
-   end
+    if self.climbing then
+        return
+    end
+
+    if a == self.physics.fixture
+    or b == self.physics.fixture then
+
+        if self.currentGroundCollision == collision then
+            self.grounded = false
+            self.currentGroundCollision = nil
+        end
+    end
+end
+
+-- JUMPING
+
+function Player:jump(key)
+    if self.climbing then
+        return
+    end
+
+    -- W/up starts climbing when touching a ladder
+    if (key == "w" or key == "up")
+    and self:collidingWithLadder() then
+        return
+    end
+
+    if (key == "w" or key == "up")
+    and self.grounded then
+        self.yVel = self.jumpAmount
+        self.grounded = false
+        self.currentGroundCollision = nil
+    end
+end
+
+-- ANIMATION
+
+function Player:updateAnimation()
+    if self.climbing then
+        self.animation:setState("idle")
+
+    elseif not self.grounded then
+        self.animation:setState("jump")
+
+    elseif self.xVel ~= 0 then
+        self.animation:setState("run")
+
+    else
+        self.animation:setState("idle")
+    end
 end
 
 function Player:draw()
@@ -184,20 +366,4 @@ function Player:draw()
         self.y,
         self.direction
     )
-end
-
-function Player:updateAnimation()
-    if not self.grounded then
-        if self.yVel < 0 then
-            self.animation:setState("jump")
-        else
-            self.animation:setState("jump")
-        end
-
-    elseif self.xVel ~= 0 then
-        self.animation:setState("run")
-
-    else
-        self.animation:setState("idle")
-    end
 end

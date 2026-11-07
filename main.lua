@@ -10,7 +10,7 @@ function love.load()
 	Map:box2d_init(World)
 	Map.layers.solid.visible = false
 	Map.layers.object_layer_ladders.visible = false
-	Player:load()
+	Player:load(Map)
     Debug:load()
 end
 
@@ -29,15 +29,12 @@ function love.draw()
 
 	love.graphics.pop()
     Debug:draw()
-    if Player:isOnLadder(Map) then 
-        love.graphics.print("true")
-    else
-        love.graphics.print("false")
-    end
+    love.graphics.print(tostring(Player.climbing))
 end
 
 function love.keypressed(key)
 	Player:jump(key)
+    Player:handleInitialClimb(key)
 end
 
 function beginContact(a, b, collision)
