@@ -16,6 +16,7 @@ function Player:load()
    self.gravity = 1500
    self.jumpAmount = -200
    self.grounded = false
+   self.climbing = false
 
    self.physics = {}
    self.physics.body = love.physics.newBody(World, self.x, self.y, "dynamic")
@@ -56,9 +57,8 @@ function Player:isOnLadder(map)
     local py = self.y - self.height / 2
     local pw = self.width
     local ph = self.height
-
+    -- AABB collision
     for _, ladder in ipairs(layer.objects) do
-        -- if px < ladder.x + (ladder.width - ladder.width/2)
         if px < ladder.x + (ladder.width / 2)
         and px + (pw / 2) > ladder.x 
         and py < ladder.y + ladder.height
@@ -68,6 +68,14 @@ function Player:isOnLadder(map)
     end
 
     return false
+end
+
+function Player:handleClimbing(map)
+    if self:isOnLadder(map) then
+        if love.keyboard.isDown("w", "up") then
+            self.climbing = true
+        end
+    end
 end
 
 
