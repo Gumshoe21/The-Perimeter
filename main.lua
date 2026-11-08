@@ -29,12 +29,12 @@ function love.draw()
 
 	love.graphics.pop()
     Debug:draw()
-    love.graphics.print(tostring(Player.climbing))
 end
 
 function love.keypressed(key)
 	Player:jump(key)
     Player:handleInitialClimb(key)
+    Player:handleInitialDescent(key)
 end
 
 function beginContact(a, b, collision)

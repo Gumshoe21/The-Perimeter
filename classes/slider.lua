@@ -118,13 +118,3 @@ function Slider:test()
         self.isDragging = false
     end
 end
-    -- love.graphics.setColor(0,1,0,0.8)
-
-    -- love.graphics.rectangle(self.working, self.origX, self.origY, self.knobW, self.knobH)
-
-    -- love.graphics.setColor(1,1,1)
-
-    -- love.graphics.print(self.working)
-    -- love.graphics.print(tostring(self:mouseIsInBounds()))
-    -- love.graphics.print("mx: " .. tostring(love.mouse.getPosition(mouseX)))
-    -- love.graphics.print("mx: " .. tostring(love.mouse.getPosition(mouseY)))

@@ -74,10 +74,42 @@ end
 -- LADDER COLLISION
 
 function Player:collidingWithLadder()
-    return self:getActiveLadder() ~= nil
+    return self:getClimbableLadder() ~= nil
 end
 
-function Player:getActiveLadder()
+function Player:aboveLadder()
+    return self:getDescendableLadder() ~= nil
+end
+
+function Player:getDescendableLadder()
+    if not self.map then
+        return nil
+    end
+
+    local layer = self.map.layers["object_layer_ladders"]
+
+    if not layer then
+        return nil
+    end
+
+    local px = self.x - self.width / 2
+    local py = self.y - self.height / 2
+    local pw = self.width
+    local ph = self.height
+
+    for _, ladder in ipairs(layer.objects) do
+        if px < ladder.x + (ladder.width / 2)
+        and px + (pw / 2) > ladder.x
+        and py + ph < ladder.y then
+            return ladder
+        end
+    end
+
+    return nil
+
+end
+
+function Player:getClimbableLadder()
     if not self.map then
         return nil
     end
@@ -95,8 +127,8 @@ function Player:getActiveLadder()
 
     -- AABB collision detection
     for _, ladder in ipairs(layer.objects) do
-        if px < ladder.x + ladder.width
-        and px + pw > ladder.x
+        if px < ladder.x + (ladder.width / 2)
+        and px + (pw / 2) > ladder.x
         and py < ladder.y + ladder.height
         and py + ph > ladder.y then
             return ladder
@@ -117,11 +149,50 @@ function Player:handleInitialClimb(key)
         return
     end
 
-    local ladder = self:getActiveLadder()
+    local ladder = self:getClimbableLadder()
 
     if ladder then
         self:setInitialClimbingVals(ladder)
     end
+end
+
+function Player:handleInitialDescent(key)
+    if self.climbing then
+        return
+    end
+
+     if key ~= "s" and key ~= "down" then
+        return
+    end
+
+    local ladder = self:getDescendableLadder()
+
+    if ladder then
+        self:setInitialDescendingVals(ladder)
+    end
+end
+
+function Player:setInitialDescendingVals(ladder)
+    self.activeLadder = ladder
+    self.climbing = true
+    self.grounded = false
+    self.currentGroundCollision = nil
+
+    self.xVel = 0
+    self.yVel = 0
+
+    -- Center player horizontally on ladder
+    self.x = ladder.x + ladder.width / 2
+    self.y = ladder.y + 1 - ladder.width / 2
+
+    -- Preserve current vertical position
+    self.physics.body:setPosition(self.x, self.y)
+
+    -- Stop existing physics movement
+    self.physics.body:setLinearVelocity(0, 0)
+
+    -- Disable physical response while climbing
+    self.physics.body:setActive(false)
 end
 
 function Player:setInitialClimbingVals(ladder)
@@ -174,11 +245,14 @@ function Player:handleMovementClimbing(dt)
     local playerBottom = self.y + self.height / 2
     local playerTop = self.y - self.height / 2
 
-    if playerBottom < ladder.y
-    or playerTop > ladder.y + ladder.height then
+    if (playerBottom < ladder.y
+    or playerTop > ladder.y + ladder.height)
+    or playerBottom > ladder.y + ladder.height then
         self:stopClimbing()
     end
 end
+
+
 
 function Player:stopClimbing()
     if not self.climbing then
@@ -190,7 +264,7 @@ function Player:stopClimbing()
 
     self.xVel = 0
     self.yVel = 0
-    self.grounded = false
+    self.grounded = true
     self.currentGroundCollision = nil
 
     self.physics.body:setPosition(self.x, self.y)
