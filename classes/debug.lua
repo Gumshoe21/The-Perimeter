@@ -6,8 +6,8 @@ Debug = {
 
 function Debug:load()
     -- menu
-    self.menuX = 25
-    self.menuY = 25
+    self.menuX = 10 
+    self.menuY = 10 
     self.lineGap = 25
     -- line gap
     self.posInitialLine = 25
@@ -27,9 +27,9 @@ function Debug:load()
     self.lineFont = love.graphics.newFont(18)
 
     self.sliders = {
-        Slider:new(Player, "maxSpeed", 0, 300, 200, 300),
-        Slider:new(Player, "gravity", 0, 3000, 200, 350),
-        Slider:new(Player, "acceleration", 0, 5000, 200, 400)
+        Slider:new(Player, "maxSpeed", 0, 300, 50, 200),
+        Slider:new(Player, "gravity", 0, 3000, 50, 250),
+        Slider:new(Player, "acceleration", 0, 5000, 50, 300)
     }
 end
 
@@ -68,7 +68,7 @@ function Debug:menu()
 
     love.graphics.translate(self.menuX, self.menuY)
     love.graphics.setColor(0,0,0, 0.8)
-    love.graphics.rectangle("fill", self.menuX, self.menuY, love.graphics.getWidth() / 2, love.graphics.getHeight() / 2)
+    love.graphics.rectangle("fill", self.menuX, self.menuY, 200, 300)
     love.graphics.setColor(1,1,1)
     self:drawMenuItems()
 
@@ -86,6 +86,4 @@ function Debug:drawMenuItems()
     self:print("Player Y", Player.y, self.menuX, self.posPlayerY)
     self:print("Player vx", Player.xVel, self.menuX, self.posPlayerXVel)
     self:print("Player vy", Player.yVel, self.menuX, self.posPlayerYVel)
-    self:print("mx", love.mouse.getX(), self.menuX, self.mx)
-    self:print("mx", love.mouse.getY(), self.menuY, self.my)
 end
