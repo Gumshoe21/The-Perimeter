@@ -4,13 +4,16 @@ local Animation = require("classes.animation")
 Player = {}
 
 function Player:load(map)
+    -- map
     self.map = assert(map, "Player:load() requires a valid STI map")
 
+    -- fundamental attrs.
     self.x = 100
     self.y = 200
     self.width = 16
     self.height = 16
 
+    -- gravity vals.
     self.xVel = 0
     self.yVel = 0
     self.maxSpeed = 50
@@ -19,41 +22,57 @@ function Player:load(map)
     self.gravity = 1500
     self.jumpAmount = -200
 
+    -- player states
     self.grounded = false
     self.climbing = false
     self.climbSpeed = 50
     self.activeLadder = nil
     self.currentGroundCollision = nil
 
+    -- physics
     self.physics = {}
+    
+    -- dynamic bodies collide with everything
     self.physics.body = love.physics.newBody(
         World, self.x, self.y, "dynamic"
     )
+
+    -- prevents body from rotating
     self.physics.body:setFixedRotation(true)
 
+    -- shape to attach to fixture
+    -- origin is CENTER
     self.physics.shape = love.physics.newRectangleShape(
         self.width, self.height
     )
 
+    -- fixtures attach shapes to bodies
     self.physics.fixture = love.physics.newFixture(
         self.physics.body, self.physics.shape
     )
+    -- determines how shapes react when they "slide" along other shapes. 
+    -- low friction = slippery 
+    -- high friction = rough 
     self.physics.fixture:setFriction(0)
 
+    -- direction for animation, 1 = right, -1 = left
     self.direction = 1
     self.animation = Animation:new()
 end
 
 function Player:update(dt)
-    -- Read the current Box2D position
+    -- read current box2D pos. and assign to our own class vars
     self.x, self.y = self.physics.body:getPosition()
 
+    -- climbing
     if self.climbing then
         self:handleMovementClimbing(dt)
+    -- not climbing
     else
         self:move(dt)
         self:applyGravity(dt)
 
+        -- speed + direction
         self.physics.body:setLinearVelocity(
             self.xVel, self.yVel
         )
@@ -66,6 +85,7 @@ end
 -- GRAVITY
 
 function Player:applyGravity(dt)
+    -- if in the air
     if not self.grounded and not self.climbing then
         self.yVel = self.yVel + self.gravity * dt
     end
@@ -97,16 +117,29 @@ function Player:getDescendableLadder()
     local pw = self.width
     local ph = self.height
 
+    -- the max allowed distance in px between player's feet and top of ladder
+    local tolerance = 8
+
     for _, ladder in ipairs(layer.objects) do
-        if px < ladder.x + (ladder.width / 2)
-        and px + (pw / 2) > ladder.x
-        and py + ph < ladder.y then
+        -- check hor. overlap only, no vert.
+        local horizontalOverlap =
+            px < ladder.x + ladder.width / 2
+            and px + pw / 2 > ladder.x
+
+        local playerBottom = py + ph
+
+        -- playerBottom = 100
+        -- ladder.y = 104
+        -- abs(100 - 104) = 4 and is <= tolerance (8)
+        local nearLadderTop =
+            math.abs(playerBottom - ladder.y) <= tolerance
+
+        if horizontalOverlap and nearLadderTop then
             return ladder
         end
     end
 
     return nil
-
 end
 
 function Player:getClimbableLadder()
@@ -161,7 +194,7 @@ function Player:handleInitialDescent(key)
         return
     end
 
-     if key ~= "s" and key ~= "down" then
+    if key ~= "s" and key ~= "down" then
         return
     end
 
@@ -181,9 +214,9 @@ function Player:setInitialDescendingVals(ladder)
     self.xVel = 0
     self.yVel = 0
 
-    -- Center player horizontally on ladder
+    -- center player at ladder hor. center
     self.x = ladder.x + ladder.width / 2
-    self.y = ladder.y + 1 - ladder.width / 2
+    self.y = ladder.y - ladder.width / 2
 
     -- Preserve current vertical position
     self.physics.body:setPosition(self.x, self.y)
@@ -419,9 +452,13 @@ end
 
 -- ANIMATION
 
-function Player:updateAnimation()
-    if self.climbing then
-        self.animation:setState("idle")
+function Player:updateAnimation(dt)
+    if self.climbing
+    and love.keyboard.isDown("w", "up", "s", "down") then
+        self.animation:setState("climb")
+
+    elseif self.climbing then
+        self.animation:setState("climbIdle")
 
     elseif not self.grounded then
         self.animation:setState("jump")

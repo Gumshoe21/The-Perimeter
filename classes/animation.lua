@@ -35,6 +35,16 @@ function Animation:new()
         0.1
     )
 
+    animation.climbIdle = anim8.newAnimation(
+    animation.grid("5-5", 1),
+        0.1
+    )
+
+    animation.climb = anim8.newAnimation(
+        animation.grid("5-6", 1),
+        0.1
+    )
+
     animation.current = animation.idle
 
     return animation

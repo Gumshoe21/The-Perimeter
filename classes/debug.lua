@@ -29,7 +29,8 @@ function Debug:load()
     self.sliders = {
         Slider:new(Player, "maxSpeed", 0, 300, 50, 200),
         Slider:new(Player, "gravity", 0, 3000, 50, 250),
-        Slider:new(Player, "acceleration", 0, 5000, 50, 300)
+        Slider:new(Player, "acceleration", 0, 5000, 50, 300),
+        Slider:new(Player, "climbSpeed", 0, 5000, 50, 350)
     }
 end
 
@@ -43,12 +44,9 @@ function Debug:draw()
     love.graphics.setFont(self.lineFont)
 
     self:menu()
-    -- for _, slider in ipairs(self.sliders) do
-    --     slider:draw()
-    -- end
-    self.sliders[1]:draw()
-    self.sliders[2]:draw()
-    self.sliders[3]:draw()
+    for _, slider in ipairs(self.sliders) do
+        slider:draw()
+    end
 
 end
 
@@ -68,11 +66,15 @@ function Debug:menu()
 
     love.graphics.translate(self.menuX, self.menuY)
     love.graphics.setColor(0,0,0, 0.8)
-    love.graphics.rectangle("fill", self.menuX, self.menuY, 200, 300)
+    self:drawBoundingBox()
     love.graphics.setColor(1,1,1)
     self:drawMenuItems()
 
     love.graphics.pop()
+end
+
+function Debug:drawBoundingBox()
+    love.graphics.rectangle("fill", self.menuX, self.menuY, 200, 400)
 end
 
 function Debug:getLineGap()
