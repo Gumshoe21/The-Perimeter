@@ -79,7 +79,7 @@ function Player:update(dt)
     end
 
     self:updateAnimation()
-    self.animation:update(dt)
+    self.animation:update("player", dt)
 end
 
 -- GRAVITY
@@ -455,19 +455,19 @@ end
 function Player:updateAnimation(dt)
     if self.climbing
     and love.keyboard.isDown("w", "up", "s", "down") then
-        self.animation:setState("climb")
+        self.animation:setState("player", "climb")
 
     elseif self.climbing then
-        self.animation:setState("climbIdle")
+        self.animation:setState("player", "climbIdle")
 
     elseif not self.grounded then
-        self.animation:setState("jump")
+        self.animation:setState("player", "jump")
 
     elseif self.xVel ~= 0 then
-        self.animation:setState("run")
+        self.animation:setState("player", "run")
 
     else
-        self.animation:setState("idle")
+        self.animation:setState("player", "idle")
     end
 end
 
@@ -475,6 +475,7 @@ function Player:draw()
     self.animation:draw(
         self.x,
         self.y,
-        self.direction
+        self.direction,
+        "player"
     )
 end
