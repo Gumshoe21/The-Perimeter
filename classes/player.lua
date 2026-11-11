@@ -1,12 +1,13 @@
 
 local Animation = require("classes.animation")
-
+local Whip = require("classes.whip")
 Player = {}
 
 function Player:load(map)
     -- map
     self.map = assert(map, "Player:load() requires a valid STI map")
 
+    self.whip =  Whip:new(self)
     -- fundamental attrs.
     self.x = 100
     self.y = 200
@@ -57,7 +58,7 @@ function Player:load(map)
 
     -- direction for animation, 1 = right, -1 = left
     self.direction = 1
-    self.animation = Animation:new()
+    self.animation = Animation:new("player")
 end
 
 function Player:update(dt)
@@ -80,6 +81,7 @@ function Player:update(dt)
 
     self:updateAnimation()
     self.animation:update("player", dt)
+    -- self.whip:update(dt)
 end
 
 -- GRAVITY
@@ -285,8 +287,6 @@ function Player:handleMovementClimbing(dt)
     end
 end
 
-
-
 function Player:stopClimbing()
     if not self.climbing then
         return
@@ -478,4 +478,9 @@ function Player:draw()
         self.direction,
         "player"
     )
+    self.whip:draw()
 end
+
+-- function Player:attack()
+--     self.whip:attack()
+-- end

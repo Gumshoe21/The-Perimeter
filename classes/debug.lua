@@ -30,7 +30,7 @@ function Debug:load()
         Slider:new(Player, "maxSpeed", 0, 300, 50, 200),
         Slider:new(Player, "gravity", 0, 3000, 50, 250),
         Slider:new(Player, "acceleration", 0, 5000, 50, 300),
-        Slider:new(Player, "climbSpeed", 0, 5000, 50, 350)
+        Slider:new(Player, "climbSpeed", 0, 50, 50, 350)
     }
 end
 
