@@ -33,18 +33,24 @@ function love.update(dt)
 end
 
 function love.draw()
-	Map:draw(0, 0, 4.5, 4.5)
-	love.graphics.push()
-	love.graphics.scale(4.5,4.5)
+    local SCALE = 4
 
-	Player:draw()
+    -- Scale the Tiled map directly
+    Map:draw(0, 0, SCALE, SCALE)
+
+    -- Scale player and lions
+    love.graphics.push()
+    love.graphics.scale(SCALE, SCALE)
+
+    Player:draw()
 
     for _, lion in ipairs(lions) do
         lion:draw()
     end
-	love.graphics.pop()
-    Debug:draw()
 
+    love.graphics.pop()
+
+    Debug:draw()
 end
 
 function love.keypressed(key)

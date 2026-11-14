@@ -6,7 +6,7 @@
     "file.lastUsedOpenFilter": "All Files (*)",
     "fileStates": {
         "": {
-            "scaleInDock": 11,
+            "scaleInDock": 4,
             "scaleInEditor": 1
         },
         "G:/My Drive/The-Perimeter/map/1.tmx": {
@@ -14,10 +14,10 @@
                 2
             ],
             "scale": 4,
-            "selectedLayer": 2,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 111.625,
-                "y": 124.75
+                "x": 154.875,
+                "y": 123.5
             }
         },
         "G:/My Drive/The-Perimeter/map/1.tmx#Ladder-Sheet": {
@@ -44,14 +44,14 @@
         },
         "G:/My Drive/The-Perimeter/map/2.tmx": {
             "scale": 3,
-            "selectedLayer": -1,
+            "selectedLayer": 3,
             "viewCenter": {
-                "x": 118.16666666666664,
-                "y": 131.33333333333334
+                "x": 152,
+                "y": 129.66666666666663
             }
         },
         "G:/My Drive/The-Perimeter/map/2.tmx#castle-tileset": {
-            "scaleInDock": 1
+            "scaleInDock": 4
         },
         "G:/My Drive/The-Perimeter/map/2.tmx#tiles_ladder": {
             "scaleInDock": 1
@@ -61,16 +61,23 @@
             "scaleInEditor": 1
         },
         "untitled.tmx": {
-            "scale": 4.9558333333333335,
-            "selectedLayer": 0,
+            "scale": 3,
+            "selectedLayer": 3,
             "viewCenter": {
-                "x": 128.03093996973263,
-                "y": 119.95964351774003
+                "x": 181.5,
+                "y": 42.33333333333334
             }
+        },
+        "untitled.tmx#castle-tileset": {
+            "scaleInDock": 4
+        },
+        "untitled.tmx#s4m_ur4i_huge-assetpack-tilemap": {
+            "scaleInDock": 4,
+            "scaleInEditor": 1
         }
     },
     "last.exportedFilePath": "G:/My Drive/The-Perimeter/map",
-    "last.imagePath": "G:/My Drive/Sprite Art",
+    "last.imagePath": "C:/Users/msmil/Downloads/s4m_ur4i_huge-assetpack",
     "map.height": 15,
     "map.lastUsedExportFilter": "Lua files (*.lua)",
     "map.lastUsedFormat": "tmx",
@@ -93,7 +100,7 @@
     "tileset.lastUsedExportFilter": "Lua files (*.lua)",
     "tileset.lastUsedFormat": "tsx",
     "tileset.tileSize": {
-        "height": 16,
-        "width": 16
+        "height": 8,
+        "width": 8
     }
 }

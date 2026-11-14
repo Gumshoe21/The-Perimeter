@@ -478,7 +478,7 @@ function Player:draw()
         self.direction,
         "player"
     )
-    self.whip:draw()
+    -- self.whip:draw()
 end
 
 -- function Player:attack()

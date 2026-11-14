@@ -13,7 +13,7 @@ end
 
 function Whip:draw()
     local direction = self.player.direction
-    local x = self.player.x + direction * 6
+    local x = self.player.x + direction * 2
     local y = self.player.y
     love.graphics.draw(
         self.image,

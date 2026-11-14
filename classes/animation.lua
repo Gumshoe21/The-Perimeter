@@ -14,7 +14,7 @@ function Animation:new(character)
         animation.player.image = love.graphics.newImage("assets/player.png")
         animation.player.grid = anim8.newGrid(
             16,
-            16,
+            18,
             animation.player.image:getWidth(),
             animation.player.image:getHeight()
         )
@@ -24,7 +24,7 @@ function Animation:new(character)
         )
         animation.player.run = anim8.newAnimation(
             animation.player.grid("1-3", 1),
-            0.080
+            0.090
         )
         animation.player.jump = anim8.newAnimation(
             animation.player.grid("4-4", 1),
