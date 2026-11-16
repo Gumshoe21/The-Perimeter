@@ -5,5 +5,5 @@ function love.conf(t)
 
     t.window.width = 1536
     t.window.height = 1152
-    t.window.vsync = 0
+    t.window.vsync = 1
 end

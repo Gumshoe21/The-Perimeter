@@ -74,15 +74,27 @@ function Animation:update(anim, dt)
 end
 
 function Animation:draw(x, y, direction, anim)
-    self[anim].current:draw(
-        self[anim].image,
-        x,
-        y,
+    local character = self[anim]
+
+    local originX, originY
+
+    if anim == "player" then
+        originX = 8
+        originY = 9
+    elseif anim == "lion" then
+        originX = 16
+        originY = 8
+    end
+
+    character.current:draw(
+        character.image,
+        math.floor(x + 0.5),
+        math.floor(y + 0.5),
         0,
         direction,
         1,
-        8,
-        8
+        originX,
+        originY
     )
 end
 

@@ -9,8 +9,8 @@ function Player:load(map)
 
     self.whip =  Whip:new(self)
     -- fundamental attrs.
-    self.x = 100
-    self.y = 200
+    self.x = 0
+    self.y = 0
     self.width = 16
     self.height = 16
 
@@ -473,14 +473,12 @@ end
 
 function Player:draw()
     self.animation:draw(
-        self.x,
-        self.y,
+        math.floor(self.x + 0.5),
+        math.floor(self.y + 0.5),
         self.direction,
         "player"
     )
-    -- self.whip:draw()
 end
-
 -- function Player:attack()
 --     self.whip:attack()
 -- end
